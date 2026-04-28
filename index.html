@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Ti</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Dancing+Script:wght@600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0a0f;
+    min-width: 100vw;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+
+  #page1 {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #1a0d1f 0%, #0d0a0f 70%);
+  }
+
+  canvas#sparkles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* ── BUTTON ── */
+  #btn {
+    position: absolute;
+    z-index: 10;
+    cursor: pointer;
+    border: 1.5px solid #f472b6;
+    border-radius: 20px;
+    padding: 18px 44px;
+    background: transparent;
+    color: #f9a8d4;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.7rem;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0 12px #f472b680, 0 0 30px #f472b640, inset 0 0 12px #f472b620;
+    text-shadow: 0 0 8px #f472b6;
+    animation: btnPulse 2.5s ease-in-out infinite;
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  #btn:hover { box-shadow: 0 0 22px #f472b6, 0 0 55px #f472b680, inset 0 0 20px #f472b630; transform: scale(1.06); }
+  #btn.hidden { opacity: 0; pointer-events: none; transform: scale(0.8); }
+  @keyframes btnPulse {
+    0%,100% { box-shadow: 0 0 12px #f472b680, 0 0 30px #f472b640, inset 0 0 12px #f472b620; }
+    50%      { box-shadow: 0 0 24px #f472b6cc, 0 0 58px #f472b670, inset 0 0 22px #f472b630; }
+  }
+
+  /* ── GLOBAL BUTTERFLY WING KEYFRAMES ── */
+  @keyframes bflapL {
+    0%   { transform: perspective(130px) rotateY(-8deg); }
+    100% { transform: perspective(130px) rotateY(68deg); }
+  }
+  @keyframes bflapR {
+    0%   { transform: perspective(130px) rotateY(8deg); }
+    100% { transform: perspective(130px) rotateY(-68deg); }
+  }
+
+  /* ── CREATURE WRAPPER ── */
+  .creature {
+    position: fixed;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  /* Pigeon wings */
+  .pgn-wing-l { animation: pigL 0.38s ease-in-out infinite alternate; transform-origin: 90% 50%; }
+  .pgn-wing-r { animation: pigR 0.38s ease-in-out infinite alternate; transform-origin: 10% 50%; }
+  @keyframes pigL {
+    0%   { transform: rotate(0deg) scaleY(1); }
+    100% { transform: rotate(-32deg) scaleY(0.85); }
+  }
+  @keyframes pigR {
+    0%   { transform: rotate(0deg) scaleY(1); }
+    100% { transform: rotate(32deg) scaleY(0.85); }
+  }
+
+  /* ── BOUQUET ── */
+  #bouquet {
+    position: fixed;
+    bottom: -520px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    opacity: 0;
+  }
+  #bouquet.rise { animation: bqRise 3.2s cubic-bezier(0.22,1,0.36,1) forwards; }
+  #bouquet.still { animation: bqFloat 4.5s ease-in-out infinite; }
+  @keyframes bqRise {
+    0%   { bottom: -520px; opacity: 0; }
+    12%  { opacity: 1; }
+    100% { bottom: 8vh; opacity: 1; }
+  }
+  @keyframes bqFloat {
+    0%,100% { transform: translate(-50%,0); }
+    50%      { transform: translate(-50%,-18px); }
+  }
+
+  /* ── PAGE 2 ── */
+  #page2 {
+    display: none;
+    background: linear-gradient(155deg,#120a18 0%,#0d1519 45%,#18100c 100%);
+    min-height: 100vh;
+    padding: 60px 20px 60px;
+  }
+  #page2.visible { display: block; animation: fadeIn 1.2s ease forwards; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  .card-wrap { max-width: 720px; margin: 0 auto; }
+
+  .card-title { text-align: center; margin-bottom: 44px; }
+  .card-title h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.4rem,8vw,4rem);
+    color: #f9a8d4;
+    text-shadow: 0 0 24px #f472b680;
+    outline: none;
+    border-bottom: 1px dashed #f472b640;
+    display: inline-block;
+    min-width: 180px;
+    padding-bottom: 4px;
+    cursor: text;
+  }
+  .card-title .sub {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: #c084fc70;
+    font-size: 1.1rem;
+    margin-top: 10px;
+    outline: none;
+    cursor: text;
+    border-bottom: 1px dashed transparent;
+  }
+  [contenteditable]:hover { border-bottom-color: #f472b650 !important; }
+  [contenteditable]:focus { outline: none; border-bottom-color: #f472b6 !important; }
+
+  .divider { text-align: center; color: #f472b440; font-size: 1.4rem; margin: 36px 0; letter-spacing: 12px; }
+
+  /* Photos */
+  .photo-sec h2 { font-family:'Dancing Script',cursive; color:#fde047; font-size:1.9rem; margin-bottom:20px; text-align:center; text-shadow:0 0 14px #f59e0b50; }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .photo-grid .pw { grid-column: 1/-1; }
+  .photo-slot {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    border: 1.5px solid #f472b640;
+    background: #ffffff07;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;
+  }
+  .photo-slot img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    position: absolute; inset: 0;
+    display: block;
+    border-radius: 14px;
+  }
+  .photo-slot img[src=""],
+  .photo-slot img:not([src]) { display: none; }
+  .photo-slot .pi { font-size: 2.4rem; opacity: 0.4; }
+  .photo-slot .pt { font-family:'Cormorant Garamond',serif; color:#f9a8d450; font-size:.9rem; font-style:italic; }
+  .caption {
+    position: absolute; bottom:0; left:0; right:0;
+    background: linear-gradient(transparent,#00000080);
+    color: #fff; padding: 22px 12px 10px;
+    font-family: 'Dancing Script',cursive; font-size:1rem;
+    outline: none; z-index:2; min-height:40px; cursor:text;
+  }
+
+  /* Message */
+  .msg-area {
+    margin: 10px 0;
+    background: #ffffff05;
+    border: 1px solid #f472b620;
+    border-radius: 18px;
+    padding: 32px;
+  }
+  .msg-area h2 { font-family:'Dancing Script',cursive; color:#f9a8d4; font-size:1.9rem; margin-bottom:14px; }
+  .msg-area p {
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic; color:#e8d5c4;
+    font-size:1.2rem; line-height:1.85;
+    outline:none; min-height:80px; cursor:text;
+    border-bottom:1px dashed transparent;
+  }
+  .msg-area p:focus { border-bottom-color:#f472b640; }
+
+  /* Counter */
+  .counter-sec {
+    margin: 50px 0 10px;
+    text-align: center;
+    padding: 44px 24px;
+    background: #ffffff05;
+    border-radius: 22px;
+    border: 1px solid #f472b620;
+  }
+  .counter-sec h2 { font-family:'Dancing Script',cursive; color:#f9a8d4; font-size:2.1rem; margin-bottom:30px; text-shadow:0 0 14px #f472b650; }
+  .c-display { display:flex; justify-content:center; gap:clamp(12px,4vw,36px); flex-wrap:wrap; margin-bottom:32px; }
+  .c-unit { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .c-num {
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(2rem,6vw,3.8rem);
+    font-weight:300;
+    color:#fde047;
+    text-shadow:0 0 22px #f59e0b60;
+    line-height:1;
+    min-width:64px;
+  }
+  .c-label { font-family:'Cormorant Garamond',serif; font-style:italic; color:#f9a8d470; font-size:.9rem; letter-spacing:.1em; }
+  .date-row { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
+  .date-row label { font-family:'Cormorant Garamond',serif; font-style:italic; color:#f9a8d480; font-size:1rem; }
+  #startDate {
+    background:transparent; border:none;
+    border-bottom:1px solid #f472b650;
+    color:#f9a8d4;
+    font-family:'Cormorant Garamond',serif; font-size:1rem;
+    padding:4px 8px; cursor:pointer; outline:none; color-scheme:dark;
+  }
+  #startDate:hover,#startDate:focus { border-bottom-color:#f472b6; }
+
+  .footer-quote {
+    text-align:center; margin-top:50px; padding:20px;
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    color:#f9a8d440; font-size:1rem; letter-spacing:.05em;
+  }
+
+  @media(max-width:480px){
+    .photo-grid{ grid-template-columns:1fr; }
+    .photo-grid .pw{ grid-column:1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 🎵 MÚSICA -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="holayo.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="sparkles"></canvas>
+
+<!-- PAGE 1 -->
+<div id="page1">
+  <button id="btn" onclick="startAnimation()">Haz click ♡</button>
+  <div id="bouquet"></div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2">
+  <div class="card-wrap">
+
+    <div class="card-title">
+      <h1 contenteditable="true" spellcheck="false">Antonnella</h1>
+      <span class="sub" contenteditable="true" spellcheck="false"></span>
+    </div>
+
+    <div class="divider">· · ✦ · ·</div>
+
+    <div class="photo-sec">
+      <h2>recuerdos</h2>
+      <div class="photo-grid">
+          <div class="photo-slot pw" style="aspect-ratio:16/7">
+          <img src="foto1.jpg" alt="foto principal">
+          <div class="caption" contenteditable="true" spellcheck="false"></div>
+        </div>
+        <div class="photo-slot">
+          <img src="foto2.jpg" alt="foto 2">
+          <div class="caption" contenteditable="true" spellcheck="false"></div>
+        </div>
+        <div class="photo-slot">
+          <img src="foto3.jpg" alt="foto 3">
+          <div class="caption" contenteditable="true" spellcheck="false"></div>
+        </div>
+        <div class="photo-slot">
+          <img src="foto4.jpg" alt="foto 4">
+          <div class="caption" contenteditable="true" spellcheck="false"></div>
+        </div>
+        <div class="photo-slot">
+          <img src="foto5.jpg" alt="foto 5">
+          <div class="caption" contenteditable="true" spellcheck="false"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">· · ✦ · ·</div>
+
+    <div class="msg-area">
+      <h2>hola</h2>
+      <p contenteditable="true" spellcheck="false">te amo mucho mucho mucho</p>
+    </div>
+
+    <div class="divider">· · ✦ · ·</div>
+
+    <div class="counter-sec">
+      <h2>Tiempo que llevamos</h2>
+      <div class="c-display">
+        <div class="c-unit"><div class="c-num" id="cY">00</div><div class="c-label">años</div></div>
+        <div class="c-unit"><div class="c-num" id="cM">00</div><div class="c-label">meses</div></div>
+        <div class="c-unit"><div class="c-num" id="cD">00</div><div class="c-label">días</div></div>
+        <div class="c-unit"><div class="c-num" id="cH">00</div><div class="c-label">horas</div></div>
+        <div class="c-unit"><div class="c-num" id="cMin">00</div><div class="c-label">minutos</div></div>
+        <div class="c-unit"><div class="c-num" id="cS">00</div><div class="c-label">segundos</div></div>
+      </div>
+      <div class="date-row">
+        <label for="startDate"> Desde nuestra primera fecha:</label>
+        <input type="date" id="startDate" value="2024-04-28" onchange="startCounter()">
+      </div>
+    </div>
+
+    <div class="footer-quote">hecho por brownies inc</div>
+  </div>
+</div>
+
+<script>
+// ═══ CANVAS SPARKLES ═══
+const canvas = document.getElementById('sparkles');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+const particles = [];
+function addParticle(x, y, color, size=null){
+  particles.push({ x, y, vx:(Math.random()-.5)*2, vy:-(Math.random()*1.4+.4),
+    alpha:1, size: size||Math.random()*3+1, color, life:1 });
+}
+(function loop(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for(let i = particles.length-1; i >= 0; i--){
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.life -= .018; p.alpha = p.life;
+    if(p.life <= 0){ particles.splice(i,1); continue; }
+    ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill(); ctx.restore();
+  }
+  requestAnimationFrame(loop);
+})();
+
+// ═══ BUTTERFLY SVG — wings stay attached via transform-box:fill-box ═══
+let _uid = 0;
+function bflySVG(cfg) {
+  const uid  = 'u' + (_uid++);
+  const spd  = cfg.period || 0.43;
+  const mon  = cfg.pattern === 'monarch';
+
+  // Wing paths — all paths START or END at the body center (40,36)
+  // Left upper wing (x: ~6..40)
+  const LU = "M40,36 C36,13 5,5 8,26 C11,43 27,42 40,36";
+  // Left lower wing  (x: ~8..40)
+  const LL = "M40,36 C30,40 7,52 12,63 C18,71 33,55 40,36";
+  // Right upper wing (x: 40..74)
+  const RU = "M40,36 C44,13 75,5 72,26 C69,43 53,42 40,36";
+  // Right lower wing (x: 40..72)
+  const RL = "M40,36 C50,40 73,52 68,63 C62,71 47,55 40,36";
+
+  let lWing, rWing;
+  if(mon){
+    // Monarch: orange fill + thick black border + white edge dots + veins
+    lWing = `
+      <path d="${LU}" fill="${cfg.wl}"/>
+      <path d="${LU}" fill="none" stroke="#111" stroke-width="2.8"/>
+      <path d="${LL}" fill="${cfg.wr}"/>
+      <path d="${LL}" fill="none" stroke="#111" stroke-width="2.8"/>
+      <circle cx="10" cy="17" r="2.6" fill="white"/>
+      <circle cx="7"  cy="29" r="2.1" fill="white"/>
+      <circle cx="9"  cy="40" r="2.0" fill="white"/>
+      <circle cx="13" cy="55" r="2.0" fill="white"/>
+      <circle cx="15" cy="64" r="1.8" fill="white"/>
+      <line x1="40" y1="36" x2="13" y2="18" stroke="#00000055" stroke-width="1"/>
+      <line x1="40" y1="36" x2="8"  y2="34" stroke="#00000055" stroke-width="1"/>
+      <line x1="40" y1="36" x2="14" y2="55" stroke="#00000055" stroke-width="1"/>`;
+    rWing = `
+      <path d="${RU}" fill="${cfg.wl}"/>
+      <path d="${RU}" fill="none" stroke="#111" stroke-width="2.8"/>
+      <path d="${RL}" fill="${cfg.wr}"/>
+      <path d="${RL}" fill="none" stroke="#111" stroke-width="2.8"/>
+      <circle cx="70" cy="17" r="2.6" fill="white"/>
+      <circle cx="73" cy="29" r="2.1" fill="white"/>
+      <circle cx="71" cy="40" r="2.0" fill="white"/>
+      <circle cx="67" cy="55" r="2.0" fill="white"/>
+      <circle cx="65" cy="64" r="1.8" fill="white"/>
+      <line x1="40" y1="36" x2="67" y2="18" stroke="#00000055" stroke-width="1"/>
+      <line x1="40" y1="36" x2="72" y2="34" stroke="#00000055" stroke-width="1"/>
+      <line x1="40" y1="36" x2="66" y2="55" stroke="#00000055" stroke-width="1"/>`;
+  } else {
+    lWing = `
+      <path d="${LU}" fill="${cfg.wl}" opacity=".92"/>
+      <path d="${LL}" fill="${cfg.wr}" opacity=".92"/>`;
+    rWing = `
+      <path d="${RU}" fill="${cfg.wl}" opacity=".92"/>
+      <path d="${RL}" fill="${cfg.wr}" opacity=".92"/>`;
+  }
+
+  /* KEY FIX:
+     transform-box:fill-box  → origin is relative to each group's own bounding box
+     Left group  bounding box right ≈ x=40  → transform-origin:right center  → pivot at body
+     Right group bounding box left  ≈ x=40  → transform-origin:left  center  → pivot at body  */
+  return `<svg width="80" height="78" viewBox="0 0 80 78"
+           xmlns="http://www.w3.org/2000/svg" style="overflow:visible;display:block">
+    <defs><style>
+      .wl${uid}{transform-box:fill-box;transform-origin:right center;
+                animation:bflapL ${spd}s ease-in-out infinite alternate}
+      .wr${uid}{transform-box:fill-box;transform-origin:left center;
+                animation:bflapR ${spd}s ease-in-out infinite alternate}
+    </style></defs>
+    <g class="wl${uid}">${lWing}</g>
+    <g class="wr${uid}">${rWing}</g>
+    <!-- body -->
+    <ellipse cx="40" cy="37" rx="3.5" ry="15" fill="#0f0508"/>
+    <circle  cx="40" cy="23" r="4.5"  fill="#0f0508"/>
+    <!-- antennae -->
+    <line x1="40" y1="19" x2="31" y2="9" stroke="#0f0508" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="31" cy="9" r="2.2" fill="${mon ? '#111' : cfg.wl}"/>
+    <line x1="40" y1="19" x2="49" y2="9" stroke="#0f0508" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="49" cy="9" r="2.2" fill="${mon ? '#111' : cfg.wl}"/>
+  </svg>`;
+}
+
+// ═══ PIGEON SVG ═══
+function pigeonSVG(){
+  return `<svg width="96" height="84" viewBox="0 0 96 84" xmlns="http://www.w3.org/2000/svg">
+    <g class="pgn-wing-l">
+      <ellipse cx="26" cy="43" rx="32" ry="14" fill="#7c8492" transform="rotate(-8 26 43)"/>
+      <ellipse cx="22" cy="46" rx="26" ry="10" fill="#6b727d" transform="rotate(-10 22 46)"/>
+      <line x1="8"  y1="49" x2="56" y2="37" stroke="#4b5263" stroke-width="1.2" opacity=".5"/>
+      <line x1="6"  y1="52" x2="54" y2="41" stroke="#4b5263" stroke-width="1.2" opacity=".4"/>
+      <line x1="5"  y1="55" x2="52" y2="45" stroke="#4b5263" stroke-width="1"   opacity=".3"/>
+    </g>
+    <g class="pgn-wing-r">
+      <ellipse cx="70" cy="41" rx="28" ry="13" fill="#7c8492" transform="rotate(8 70 41)"/>
+      <ellipse cx="74" cy="44" rx="22" ry="9"  fill="#6b727d" transform="rotate(10 74 44)"/>
+      <line x1="88" y1="47" x2="42" y2="36" stroke="#4b5263" stroke-width="1.2" opacity=".5"/>
+      <line x1="90" y1="50" x2="44" y2="40" stroke="#4b5263" stroke-width="1.2" opacity=".4"/>
+    </g>
+    <ellipse cx="48" cy="48" rx="24" ry="18" fill="#a8b0bc"/>
+    <ellipse cx="48" cy="32" rx="15" ry="14" fill="#7c8492"/>
+    <ellipse cx="46" cy="30" rx="11" ry="11" fill="#3d6b58" opacity=".75"/>
+    <ellipse cx="50" cy="31" rx="9"  ry="9"  fill="#5b2d8e" opacity=".4"/>
+    <ellipse cx="47" cy="29" rx="7"  ry="7"  fill="#1e6b5e" opacity=".35"/>
+    <circle cx="48" cy="20" r="13" fill="#a8b0bc"/>
+    <circle cx="53" cy="17" r="4.5" fill="#e67e22"/>
+    <circle cx="53" cy="17" r="3"   fill="#1a1a1a"/>
+    <circle cx="54.5" cy="15.5" r="1.2" fill="rgba(255,255,255,0.75)"/>
+    <path d="M60 18 L72 16 L60 21 Z" fill="#c8cdd4"/>
+    <path d="M60 18 L72 16.5" stroke="#a0a8b0" stroke-width="0.8"/>
+    <ellipse cx="47" cy="52" rx="15" ry="11" fill="#c8d0dc" opacity=".28"/>
+    <ellipse cx="20" cy="55" rx="18" ry="6"  fill="#5a6070" opacity=".4" transform="rotate(-12 20 55)"/>
+    <path d="M32 58 Q28 70 36 72 Q42 64 48 66 Q54 64 60 72 Q68 70 62 58" fill="#7c8492"/>
+    <line x1="44" y1="65" x2="40" y2="78" stroke="#e07060" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="52" y1="65" x2="56" y2="78" stroke="#e07060" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="37" y1="78" x2="43" y2="78" stroke="#e07060" stroke-width="2"   stroke-linecap="round"/>
+    <line x1="40" y1="78" x2="38" y2="82" stroke="#e07060" stroke-width="2"   stroke-linecap="round"/>
+    <line x1="53" y1="78" x2="59" y2="78" stroke="#e07060" stroke-width="2"   stroke-linecap="round"/>
+    <line x1="56" y1="78" x2="54" y2="82" stroke="#e07060" stroke-width="2"   stroke-linecap="round"/>
+    <line x1="56" y1="78" x2="59" y2="81" stroke="#e07060" stroke-width="2"   stroke-linecap="round"/>
+  </svg>`;
+}
+
+// ═══ BOUQUET SVG ═══
+function bouquetSVG(){
+  return `<svg width="360" height="460" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#3a7d44" stroke-width="3.5" fill="none" stroke-linecap="round">
+      <path d="M180 430 Q174 365 162 290"/>
+      <path d="M180 430 Q186 363 194 286"/>
+      <path d="M180 430 Q166 358 144 278"/>
+      <path d="M180 430 Q194 356 216 274"/>
+      <path d="M180 430 Q155 348 124 268"/>
+      <path d="M180 430 Q205 346 236 266"/>
+      <path d="M180 430 Q143 340 106 256"/>
+      <path d="M180 430 Q217 338 254 254"/>
+      <path d="M180 430 Q160 352 136 274"/>
+      <path d="M180 430 Q200 350 224 272"/>
+    </g>
+    <g>
+      <g fill="#d9b4b4">
+        <ellipse cx="140" cy="314" rx="6.5" ry="10"/>
+        <ellipse cx="133" cy="300" rx="6"   ry="9.5"/>
+        <ellipse cx="127" cy="287" rx="5.5" ry="9"/>
+        <ellipse cx="122" cy="275" rx="5"   ry="8.5"/>
+        <ellipse cx="117" cy="263" rx="4.5" ry="8"/>
+      </g>
+      <g fill="#e8c8c8">
+        <ellipse cx="220" cy="312" rx="6.5" ry="10"/>
+        <ellipse cx="227" cy="298" rx="6"   ry="9.5"/>
+        <ellipse cx="233" cy="285" rx="5.5" ry="9"/>
+        <ellipse cx="238" cy="273" rx="5"   ry="8.5"/>
+        <ellipse cx="243" cy="261" rx="4.5" ry="8"/>
+      </g>
+      <g fill="#d9b4b4" opacity=".85">
+        <ellipse cx="158" cy="305" rx="5"   ry="8"/>
+        <ellipse cx="152" cy="293" rx="4.5" ry="7.5"/>
+        <ellipse cx="202" cy="303" rx="5"   ry="8"/>
+        <ellipse cx="208" cy="291" rx="4.5" ry="7.5"/>
+      </g>
+    </g>
+    <g fill="#4a9c5e" opacity=".88">
+      <ellipse cx="152" cy="334" rx="18" ry="8" transform="rotate(-38 152 334)"/>
+      <ellipse cx="208" cy="332" rx="18" ry="8" transform="rotate(38 208 332)"/>
+      <ellipse cx="128" cy="310" rx="14" ry="6" transform="rotate(-48 128 310)"/>
+      <ellipse cx="232" cy="308" rx="14" ry="6" transform="rotate(48 232 308)"/>
+    </g>
+    <g transform="translate(180,180)">
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#fde047" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#facc15" transform="rotate(30)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#fde047" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#facc15" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#fde047" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#facc15" transform="rotate(150)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#fde047" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#facc15" transform="rotate(210)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#fde047" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#facc15" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#fde047" transform="rotate(300)"/>
+      <ellipse cx="0" cy="-40" rx="14" ry="24" fill="#facc15" transform="rotate(330)"/>
+      <circle cx="0" cy="0" r="24" fill="#78350f"/>
+      <circle cx="0" cy="0" r="18" fill="#92400e"/>
+      <circle cx="-6" cy="-7" r="3.5" fill="#451a03" opacity=".7"/>
+      <circle cx="7"  cy="-4" r="3"   fill="#451a03" opacity=".65"/>
+      <circle cx="1"  cy="8"  r="3.5" fill="#451a03" opacity=".7"/>
+      <circle cx="-9" cy="5"  r="2.5" fill="#451a03" opacity=".55"/>
+      <circle cx="9"  cy="7"  r="2.5" fill="#451a03" opacity=".6"/>
+    </g>
+    <g transform="translate(122,205) scale(.82)">
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#fde047" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#facc15" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#fde047" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#facc15" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#fde047" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#facc15" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#fde047" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#facc15" transform="rotate(315)"/>
+      <circle cx="0" cy="0" r="21" fill="#78350f"/>
+      <circle cx="0" cy="0" r="16" fill="#92400e"/>
+    </g>
+    <g transform="translate(238,202) scale(.82)">
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#fde047" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#facc15" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#fde047" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#facc15" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#fde047" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#facc15" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#fde047" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-36" rx="13" ry="22" fill="#facc15" transform="rotate(315)"/>
+      <circle cx="0" cy="0" r="21" fill="#78350f"/>
+      <circle cx="0" cy="0" r="16" fill="#92400e"/>
+    </g>
+    <g transform="translate(88,222) scale(.65)">
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#fde047" transform="rotate(22)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#facc15" transform="rotate(67)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#fde047" transform="rotate(112)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#facc15" transform="rotate(157)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#fde047" transform="rotate(202)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#facc15" transform="rotate(247)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#fde047" transform="rotate(292)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#facc15" transform="rotate(337)"/>
+      <circle cx="0" cy="0" r="19" fill="#78350f"/>
+      <circle cx="0" cy="0" r="14" fill="#92400e"/>
+    </g>
+    <g transform="translate(272,220) scale(.65)">
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#fde047" transform="rotate(22)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#facc15" transform="rotate(67)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#fde047" transform="rotate(112)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#facc15" transform="rotate(157)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#fde047" transform="rotate(202)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#facc15" transform="rotate(247)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#fde047" transform="rotate(292)"/>
+      <ellipse cx="0" cy="-30" rx="11" ry="19" fill="#facc15" transform="rotate(337)"/>
+      <circle cx="0" cy="0" r="19" fill="#78350f"/>
+      <circle cx="0" cy="0" r="14" fill="#92400e"/>
+    </g>
+    <g transform="translate(106,240)">
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(36)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(108)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(252)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(288)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(324)"/>
+      <circle cx="0" cy="0" r="12" fill="#fbbf24"/>
+      <circle cx="0" cy="0" r="7"  fill="#f59e0b"/>
+    </g>
+    <g transform="translate(254,237)">
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(36)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(108)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(252)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#f9a8d4" transform="rotate(288)"/>
+      <ellipse cx="0" cy="-20" rx="8" ry="15" fill="#fbcfe8" transform="rotate(324)"/>
+      <circle cx="0" cy="0" r="12" fill="#fbbf24"/>
+      <circle cx="0" cy="0" r="7"  fill="#f59e0b"/>
+    </g>
+    <g transform="translate(162,225) scale(.72)">
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#f9a8d4" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#fbcfe8" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#f9a8d4" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#fbcfe8" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#f9a8d4" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#fbcfe8" transform="rotate(300)"/>
+      <circle cx="0" cy="0" r="10" fill="#fbbf24"/>
+      <circle cx="0" cy="0" r="6"  fill="#f59e0b"/>
+    </g>
+    <g transform="translate(198,223) scale(.72)">
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#f9a8d4" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#fbcfe8" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#f9a8d4" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#fbcfe8" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#f9a8d4" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-18" rx="7" ry="13" fill="#fbcfe8" transform="rotate(300)"/>
+      <circle cx="0" cy="0" r="10" fill="#fbbf24"/>
+      <circle cx="0" cy="0" r="6"  fill="#f59e0b"/>
+    </g>
+    <g transform="translate(260,188)">
+      <circle cx="0"   cy="-18" r="10" fill="#c084fc"/>
+      <circle cx="-15" cy="-7"  r="10" fill="#a855f7"/>
+      <circle cx="-11" cy="13"  r="9"  fill="#c084fc"/>
+      <circle cx="11"  cy="13"  r="9"  fill="#a855f7"/>
+      <circle cx="16"  cy="-6"  r="10" fill="#c084fc"/>
+      <circle cx="0"   cy="0"   r="12" fill="#7c3aed"/>
+      <circle cx="0"   cy="0"   r="7"  fill="#ede9fe"/>
+      <circle cx="0"   cy="0"   r="3.5" fill="#ddd6fe"/>
+    </g>
+    <g transform="translate(88,210) scale(.68)">
+      <circle cx="0"   cy="-15" r="9"   fill="#c084fc"/>
+      <circle cx="-13" cy="-6"  r="8.5" fill="#a855f7"/>
+      <circle cx="-9"  cy="11"  r="8"   fill="#c084fc"/>
+      <circle cx="9"   cy="11"  r="8"   fill="#a855f7"/>
+      <circle cx="14"  cy="-5"  r="8.5" fill="#c084fc"/>
+      <circle cx="0"   cy="0"   r="10"  fill="#7c3aed"/>
+      <circle cx="0"   cy="0"   r="5.5" fill="#ede9fe"/>
+    </g>
+    <g transform="translate(180,390)">
+      <path d="M0,0 C-38,-44 -88,-38 -72,-11 C-56,16 -18,9 0,0" fill="#fce7f3" stroke="#f9a8d4" stroke-width="1.5"/>
+      <path d="M-4,0 C-36,-38 -78,-30 -64,-8 C-50,12 -14,7 -4,0" fill="#fbcfe8" opacity=".75"/>
+      <path d="M0,0 C38,-44 88,-38 72,-11 C56,16 18,9 0,0" fill="#fce7f3" stroke="#f9a8d4" stroke-width="1.5"/>
+      <path d="M4,0 C36,-38 78,-30 64,-8 C50,12 14,7 4,0" fill="#fbcfe8" opacity=".75"/>
+      <path d="M0,0 C-22,20 -34,44 -25,58" fill="none" stroke="#fce7f3" stroke-width="14" stroke-linecap="round"/>
+      <path d="M0,0 C-20,18 -30,40 -22,54" fill="none" stroke="#f9a8d4" stroke-width="9"  stroke-linecap="round"/>
+      <path d="M0,0 C22,20 34,44 25,58"  fill="none" stroke="#fce7f3" stroke-width="14" stroke-linecap="round"/>
+      <path d="M0,0 C20,18 30,40 22,54"  fill="none" stroke="#f9a8d4" stroke-width="9"  stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="13" ry="11" fill="#f472b6"/>
+      <ellipse cx="0" cy="0" rx="7"  ry="6"  fill="#fce7f3"/>
+    </g>
+    <g transform="translate(180,445)">
+      <path d="M-100,-20 L100,-20 L118,0 L100,20 L-100,20 L-118,0 Z" fill="#f5f0e8" stroke="#c4b8e0" stroke-width="1.2"/>
+      <line x1="-96" y1="-13" x2="96" y2="-13" stroke="#c4b8e0" stroke-width=".9" opacity=".55"/>
+      <line x1="-96" y1="13"  x2="96" y2="13"  stroke="#c4b8e0" stroke-width=".9" opacity=".55"/>
+      <text x="0" y="7" text-anchor="middle"
+            font-family="'Cormorant Garamond',Georgia,serif"
+            font-size="18" font-weight="bold" letter-spacing="4" fill="#1a1a2e">ANTONNELLA</text>
+    </g>
+  </svg>`;
+}
+
+// ═══ BUTTERFLY CONFIGS — 5 color + 4 monarch orange/black ═══
+const BFLY = [
+  { wl:'#db2777', wr:'#be185d', period:0.42 },
+  { wl:'#9333ea', wr:'#7c3aed', period:0.38 },
+  { wl:'#f97316', wr:'#ea580c', period:0.44 },
+  { wl:'#eab308', wr:'#ca8a04', period:0.40 },
+  { wl:'#3b82f6', wr:'#2563eb', period:0.46 },
+  // 4 monarch (naranja con negro)
+  { wl:'#f97316', wr:'#c2410c', pattern:'monarch', period:0.39 },
+  { wl:'#fb923c', wr:'#ea580c', pattern:'monarch', period:0.35 },
+  { wl:'#f97316', wr:'#b45309', pattern:'monarch', period:0.43 },
+  { wl:'#fb923c', wr:'#c2410c', pattern:'monarch', period:0.37 },
+];
+
+// ═══ CREATE CREATURES with wide random spread ═══
+let creatures = [], flyingUp = false;
+
+function makeBfly(cfg, idx, total){
+  const el = document.createElement('div');
+  el.className = 'creature';
+
+  // Spread evenly across 80% of screen, with slight random jitter
+  const margin = innerWidth * 0.08;
+  const zone   = innerWidth - margin * 2;
+  const baseX  = margin + (idx / Math.max(total - 1, 1)) * zone;
+  const startX = baseX + (Math.random() - 0.5) * 90;
+  const startY = innerHeight * (0.70 + Math.random() * 0.18);
+
+  el.style.cssText = `left:${startX}px;top:${startY}px;opacity:0;
+    filter:drop-shadow(0 0 5px ${cfg.wl}80)`;
+  el.innerHTML = bflySVG(cfg);
+  document.getElementById('page1').appendChild(el);
+
+  return {
+    el,
+    x: startX,
+    y: startY,
+    speed:      0.75 + Math.random() * 0.85,
+    wobble:     Math.random() * Math.PI * 2,
+    wobbleAmp:  0.7  + Math.random() * 2.1,   // each flies differently side-to-side
+    wobbleFreq: 220  + Math.random() * 380,    // different drift speeds
+    color: cfg.wl
+  };
+}
+
+function makePigeon(){
+  const el = document.createElement('div');
+  el.className = 'creature';
+  const startX = innerWidth * (0.25 + Math.random() * 0.5) - 48;
+  const startY = innerHeight * (0.70 + Math.random() * 0.14);
+  el.style.cssText = `left:${startX}px;top:${startY}px;opacity:0;
+    filter:drop-shadow(0 0 8px #94a3b870)`;
+  el.innerHTML = pigeonSVG();
+  document.getElementById('page1').appendChild(el);
+  return {
+    el, x: startX, y: startY,
+    speed:      0.7 + Math.random() * 0.5,
+    wobble:     Math.random() * Math.PI * 2,
+    wobbleAmp:  0.8 + Math.random() * 1.4,
+    wobbleFreq: 280 + Math.random() * 240,
+    color: '#94a3b8'
+  };
+}
+
+function createCreatures(){
+  creatures = [];
+  BFLY.forEach((c, i) => creatures.push(makeBfly(c, i, BFLY.length)));
+  creatures.push(makePigeon());
+  creatures.forEach(c => { c.el.style.opacity = '1'; });
+}
+
+// ═══ FLY LOOP — each creature drifts independently ═══
+function flyLoop(ts){
+  if(!flyingUp) return;
+  if(creatures.every(c => c.y < -140)){
+    flyingUp = false;
+    creatures.forEach(c => c.el.remove());
+    creatures = [];
+    setTimeout(showFlowers, 500);
+    return;
+  }
+  creatures.forEach(c => {
+    if(c.y < -140){ c.el.style.opacity = '0'; return; }
+    c.y -= c.speed;
+    // Each butterfly has its own wobble amplitude and frequency → chaotic, spread-out paths
+    c.x += Math.sin(ts / c.wobbleFreq + c.wobble) * c.wobbleAmp;
+    c.el.style.left = c.x + 'px';
+    c.el.style.top  = c.y + 'px';
+    const fadeZone = innerHeight * 0.14;
+    c.el.style.opacity = c.y < fadeZone ? String(Math.max(0, c.y / fadeZone)) : '1';
+    if(Math.random() > .68) addParticle(c.x + 40, c.y + 35, c.color, 2);
+  });
+  requestAnimationFrame(flyLoop);
+}
+
+// ═══ SHOW FLOWERS ═══
+function showFlowers(){
+  const bq = document.getElementById('bouquet');
+  bq.innerHTML = bouquetSVG();
+  bq.style.opacity = '1';
+  bq.classList.add('rise');
+
+  const cx = innerWidth / 2;
+  let t = 0;
+  const sh = setInterval(() => {
+    for(let i = 0; i < 4; i++)
+      addParticle(
+        cx + (Math.random() - .5) * 220,
+        innerHeight * .65 - Math.random() * 380,
+        ['#fbbf24','#f9a8d4','#c084fc','#fde047'][Math.floor(Math.random()*4)]
+      );
+    if(++t > 110) clearInterval(sh);
+  }, 28);
+
+  setTimeout(() => {
+    bq.classList.remove('rise');
+    bq.style.position  = 'fixed';
+    bq.style.bottom    = 'auto';
+    bq.style.top       = '50%';
+    bq.style.left      = '50%';
+    bq.style.transform = 'translate(-50%,-50%)';
+    bq.style.opacity   = '1';
+    bq.classList.add('still');
+
+    const gi = setInterval(() => {
+      addParticle(
+        innerWidth  / 2 + (Math.random() - .5) * 300,
+        innerHeight / 2 + (Math.random() - .5) * 300,
+        ['#fbbf24','#f9a8d4','#c084fc'][Math.floor(Math.random()*3)], 1.5
+      );
+    }, 160);
+
+    setTimeout(() => { clearInterval(gi); showPage2(); }, 2600);
+  }, 3400);
+}
+
+function showPage2(){
+  document.getElementById('bouquet').style.display = 'none';
+  document.getElementById('page1').style.display   = 'none';
+  canvas.style.display = 'none';
+  document.getElementById('page2').classList.add('visible');
+  startCounter();
+}
+
+function startAnimation(){
+  const music = document.getElementById('bgMusic');
+  music.volume = 0.55;
+  music.play().catch(() => {});
+
+  document.getElementById('btn').classList.add('hidden');
+  createCreatures();
+  flyingUp = true;
+  requestAnimationFrame(flyLoop);
+}
+
+// ═══ COUNTER ═══
+let counterInterval = null;
+function startCounter(){
+  if(counterInterval) clearInterval(counterInterval);
+  updateCounter();
+  counterInterval = setInterval(updateCounter, 1000);
+}
+function updateCounter(){
+  const input = document.getElementById('startDate');
+  if(!input.value) return;
+  const start = new Date(input.value + 'T12:00:00');
+  const now   = new Date();
+  if(now < start) return;
+
+  let years  = now.getFullYear() - start.getFullYear();
+  let months = now.getMonth()    - start.getMonth();
+  let days   = now.getDate()     - start.getDate();
+  if(days < 0){ months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+  if(months < 0){ years--; months += 12; }
+
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('cY').textContent   = pad(years);
+  document.getElementById('cM').textContent   = pad(months);
+  document.getElementById('cD').textContent   = pad(days);
+  document.getElementById('cH').textContent   = pad(now.getHours());
+  document.getElementById('cMin').textContent = pad(now.getMinutes());
+  document.getElementById('cS').textContent   = pad(now.getSeconds());
+}
+</script>
+</body>
+</html>
